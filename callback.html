@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Hermes 授權碼</title>
+<style>
+  body { font: 17px/1.6 -apple-system, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  textarea { width: 100%; box-sizing: border-box; font: 15px/1.4 ui-monospace, Menlo, monospace; padding: .6rem; border: 1px solid #999; border-radius: 6px; word-break: break-all; }
+  button { font-size: 1.1rem; padding: .7rem 1.6rem; margin-top: .8rem; border: 0; border-radius: 8px; background: #0b57d0; color: #fff; }
+  .err { color: #b3261e; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1 id="title">授權完成</h1>
+<p id="msg">按「複製」，把整串貼回 Telegram 對話就好。</p>
+<textarea id="out" rows="5" readonly></textarea>
+<button id="copy" type="button">複製</button>
+<p><small>這一頁只把授權碼顯示給你複製，不會送到任何地方；授權碼幾分鐘內就失效，而且只有發出授權要求的那台電腦換得到 token。<br>
+This page only shows the authorization code so you can copy it. It sends nothing anywhere.</small></p>
+<noscript><p>請直接複製網址列的整串網址。Copy the full URL from the address bar.</p></noscript>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var code = p.get('code'), state = p.get('state') || '', err = p.get('error');
+  var out = document.getElementById('out'), msg = document.getElementById('msg');
+  var title = document.getElementById('title'), btn = document.getElementById('copy');
+  if (err) {
+    title.textContent = '授權沒有完成';
+    msg.className = 'err';
+    msg.textContent = 'Google 回傳「' + err + '」。把下面這串貼回對話，或用最新的授權網址再試一次。';
+    out.value = 'error=' + err;
+  } else if (code) {
+    out.value = 'code=' + code + '&state=' + state;
+  } else {
+    title.textContent = '這個網址裡沒有授權碼';
+    msg.textContent = '請用 Telegram 對話裡最新的授權網址重新開始。';
+    out.style.display = 'none';
+    btn.style.display = 'none';
+  }
+  btn.addEventListener('click', function () {
+    function done() { btn.textContent = '已複製'; }
+    out.focus(); out.select(); out.setSelectionRange(0, out.value.length);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.value).then(done, function () { document.execCommand('copy'); done(); });
+    } else { document.execCommand('copy'); done(); }
+  });
+})();
+</script>
+</body>
+</html>
